@@ -32,10 +32,15 @@ namespace CraftingSearch.src
             else
             {
                 NameSearch.SetNativeInputLock(false);
+                NameSearch.RestoreDetailRoots();
                 _wasTyping = false;
                 SearchBarUI.Clear();
             }
         }
+
+        [HarmonyPrefix]
+        [HarmonyPatch(nameof(Panel_Crafting.ApplyFilter))]
+        private static void ApplyFilter_Prefix() => NameSearch.RestoreDetailRoots();
 
         [HarmonyPostfix]
         [HarmonyPatch(nameof(Panel_Crafting.ApplyFilter))]
@@ -65,7 +70,7 @@ namespace CraftingSearch.src
             }
 
             if (searchInput != null && __instance != null && __instance.IsEnabled() &&
-                UnityEngine.Input.GetKeyDown(UnityEngine.KeyCode.Tab))
+                KeyBlock.Down(UnityEngine.KeyCode.Tab))
             {
                 if (!searchInput.isSelected)
                 {
@@ -89,6 +94,10 @@ namespace CraftingSearch.src
                 SearchBarUI.SyncPlaceholderFontSize();
             }
 
+            // UIInput rewrites the label when it loses focus (e.g. clicking a blueprint), so keep the style synced
+            if (searchInput != null)
+                SearchBarUI.SyncPlaceholderFontSize();
+
             bool isTyping = SearchBarUI.IsTyping;
             if (isTyping != _wasTyping)
             {
@@ -98,9 +107,9 @@ namespace CraftingSearch.src
 
             if (isTyping)
             {
-                if (UnityEngine.Input.GetKeyDown(UnityEngine.KeyCode.Escape) ||
-                    UnityEngine.Input.GetKeyDown(UnityEngine.KeyCode.Return) ||
-                    UnityEngine.Input.GetKeyDown(UnityEngine.KeyCode.KeypadEnter))
+                if (KeyBlock.Down(UnityEngine.KeyCode.Escape) ||
+                    KeyBlock.Down(UnityEngine.KeyCode.Return) ||
+                    KeyBlock.Down(UnityEngine.KeyCode.KeypadEnter))
                 {
                     if (SearchBarUI.SearchInput != null)
                     {

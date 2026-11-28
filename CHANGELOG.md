@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## 1.1.2 - 28-Nov-26
+
+### Fixed
+
+- Clearing the search (with the X or by deleting the text) restores the full list for the current category, including the scrollbar.
+- A search with no matches also clears the REQUIREMENTS panel, craft count, BEGIN CRAFTING and the condition/weight line instead of showing the first blueprint's details.
+- The search box placeholder keeps its smaller size and white color after clicking a blueprint.
+- Keys no longer reach the game or other mods while the search box is focused (for example a mod's L keybind, or the inventory, map and journal binds). Typing, TAB, ESCAPE and ENTER still work as before.
+
 ## 1.1.1 - 27-Nov-26
 
 ### Changed

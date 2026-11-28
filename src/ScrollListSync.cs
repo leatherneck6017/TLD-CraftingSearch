@@ -204,52 +204,51 @@ namespace CraftingSearch
                 foreach (var row in rowTransforms)
                 {
                     if (row != null)
-                    {
                         row.gameObject.SetActive(true);
-                    }
                 }
-                return;
             }
-
-            float topY = rowTransforms[0].localPosition.y;
-            float stepY = rowTransforms.Count > 1
-                ? UnityEngine.Mathf.Abs(rowTransforms[1].localPosition.y - rowTransforms[0].localPosition.y)
-                : 64f;
-            if (stepY < 1f)
-                stepY = 64f;
-
-            int visibleCount = UnityEngine.Mathf.Min(rowTransforms.Count, filtered.Count);
-            for (int i = 0; i < rowTransforms.Count; i++)
+            else
             {
-                var row = rowTransforms[i];
-                if (row == null)
-                    continue;
+                float topY = rowTransforms[0].localPosition.y;
+                float stepY = rowTransforms.Count > 1
+                    ? UnityEngine.Mathf.Abs(rowTransforms[1].localPosition.y - rowTransforms[0].localPosition.y)
+                    : 64f;
+                if (stepY < 1f)
+                    stepY = 64f;
 
-                if (i < visibleCount)
+                int visibleCount = UnityEngine.Mathf.Min(rowTransforms.Count, filtered.Count);
+                for (int i = 0; i < rowTransforms.Count; i++)
                 {
-                    BlueprintData bp = filtered[i];
-                    string disp = bp != null ? SearchCache.GetDisplayedName(bp) : string.Empty;
-                    if (string.IsNullOrEmpty(disp) && bp != null)
-                        disp = bp.name ?? string.Empty;
-                    var labels = row.GetComponentsInChildren<UILabel>(true);
-                    if (labels != null && labels.Length > 0 && !string.IsNullOrEmpty(disp))
+                    var row = rowTransforms[i];
+                    if (row == null)
+                        continue;
+
+                    if (i < visibleCount)
                     {
-                        labels[0].text = disp;
-                        labels[0].gameObject.SetActive(true);
+                        BlueprintData bp = filtered[i];
+                        string disp = bp != null ? SearchCache.GetDisplayedName(bp) : string.Empty;
+                        if (string.IsNullOrEmpty(disp) && bp != null)
+                            disp = bp.name ?? string.Empty;
+                        var labels = row.GetComponentsInChildren<UILabel>(true);
+                        if (labels != null && labels.Length > 0 && !string.IsNullOrEmpty(disp))
+                        {
+                            labels[0].text = disp;
+                            labels[0].gameObject.SetActive(true);
+                        }
+
+                        SyncRowIcon(row, bp);
+
+                        var pos = row.localPosition;
+                        pos.y = topY - (i * stepY);
+                        row.localPosition = pos;
+
+                        row.gameObject.SetActive(true);
+                        RowSelection.BindRowIndexClickHandler(panel, row, bp, i, i, rowTransforms.Count, preferPositionalIndex: true);
                     }
-
-                    SyncRowIcon(row, bp);
-
-                    var pos = row.localPosition;
-                    pos.y = topY - (i * stepY);
-                    row.localPosition = pos;
-
-                    row.gameObject.SetActive(true);
-                    RowSelection.BindRowIndexClickHandler(panel, row, bp, i, i, rowTransforms.Count, preferPositionalIndex: true);
-                }
-                else
-                {
-                    row.gameObject.SetActive(false);
+                    else
+                    {
+                        row.gameObject.SetActive(false);
+                    }
                 }
             }
 

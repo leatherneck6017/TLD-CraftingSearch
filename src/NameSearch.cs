@@ -62,6 +62,17 @@ namespace CraftingSearch
             SearchMode mode = IngredientSearch.ParseQuery(query, out string searchTerm);
             bool hasEffectiveQuery = !string.IsNullOrEmpty(searchTerm);
             bool queryJustCleared = _hadSearchQuery && !hasEffectiveQuery;
+
+            // clearing from the search box must go through the game's ApplyFilter so the
+            // official category list is rebuilt. keep _hadSearchQuery set until that postfix
+            // runs, otherwise queryJustCleared is already false and the UI is never refreshed
+            if (!fromGameApplyFilter && !hasEffectiveQuery)
+            {
+                if (queryJustCleared)
+                    panel.ApplyFilter();
+                return;
+            }
+
             _hadSearchQuery = hasEffectiveQuery;
 
             int panelId = panel.GetInstanceID();
@@ -93,15 +104,6 @@ namespace CraftingSearch
             if (snapshotMatches)
                 RestoreFromSnapshot(filtered);
 
-            if (!hasEffectiveQuery)
-            {
-                if (!queryJustCleared && SameResult(string.Empty, filtered))
-                    return;
-
-                CommitFilterChange(panel, filtered, string.Empty, blankDetails: false, refreshAvail: true);
-                return;
-            }
-
             SearchCache.EnsureList(panel);
             for (int i = filtered.Count - 1; i >= 0; i--)
             {
@@ -111,7 +113,12 @@ namespace CraftingSearch
             }
 
             if (SameResult(query, filtered))
+            {
+                // the game's ApplyFilter just refreshed the details for its unfiltered list
+                if (filtered.Count == 0)
+                    SetDetailPaneBlank(panel, true);
                 return;
+            }
 
             CommitFilterChange(panel, filtered, query, blankDetails: filtered.Count == 0, refreshAvail: false);
         }
@@ -272,10 +279,49 @@ namespace CraftingSearch
             return _layoutGrids.Length == 0 && _layoutTables.Length == 0 && _layoutScrollViews.Length == 0;
         }
 
+        // the panel's own detail roots (requirements, stats, craft button...). only the ones that were
+        // visible get hidden, and only those are turned back on
+        private static readonly System.Collections.Generic.List<GameObject> _hiddenDetails = new();
+
+        private static void HideDetailRoots(Panel_Crafting panel)
+        {
+            GameObject[] roots =
+            [
+                panel.m_SelectedDetailsRoot, panel.m_RequirementContainer?.gameObject, panel.m_ItemStatsRoot,
+                panel.m_ClothingStatsRoot, panel.m_SelectedName?.gameObject, panel.m_SelectedDescription?.gameObject,
+                panel.m_SelectedImage?.gameObject, panel.m_CraftButton?.gameObject
+            ];
+
+            foreach (var go in roots)
+            {
+                if (go != null && go.activeSelf)
+                {
+                    _hiddenDetails.Add(go);
+                    go.SetActive(false);
+                }
+            }
+        }
+
+        // also called before the game's own ApplyFilter so it never refreshes inactive objects
+        internal static void RestoreDetailRoots()
+        {
+            foreach (var go in _hiddenDetails)
+            {
+                if (go != null)
+                    go.SetActive(true);
+            }
+            _hiddenDetails.Clear();
+        }
+
         private static void SetDetailPaneBlank(Panel_Crafting panel, bool blank)
         {
             if (panel == null)
                 return;
+
+            if (blank)
+                HideDetailRoots(panel);
+            else
+                RestoreDetailRoots();
 
             if (!DetailTargetsValid(panel))
                 CollectDetailTargets(panel);

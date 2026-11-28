@@ -170,6 +170,7 @@ namespace CraftingSearch
             SearchInput.onChange.Clear();
             SearchInput.onSubmit.Clear();
             SearchInput.defaultText = SearchTextPlaceholder;
+            SearchInput.mDefaultColor = Color.white; // UIInput cached the template's gray at Init and reapplies it on deselect
             SearchInput.value = string.Empty;
             SearchInput.activeTextColor = Color.white;
             SearchInput.caretColor = Color.white;
@@ -524,7 +525,7 @@ namespace CraftingSearch
                 SearchInput.label.MarkAsChanged();
             }
 
-            if (showingPlaceholder)
+            if (showingPlaceholder && SearchInput.label.color != Color.white)
             {
                 SearchInput.label.color = Color.white;
                 SearchInput.label.MarkAsChanged();
