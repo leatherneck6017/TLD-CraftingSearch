@@ -1,5 +1,8 @@
 # Crafting Search
 
+[![Total Downloads](https://img.shields.io/github/downloads/leatherneck6017/TLD-CraftingSearch/total.svg?label=total%20downloads)](https://github.com/leatherneck6017/TLD-CraftingSearch/releases)
+[![Latest Downloads](https://img.shields.io/github/downloads/leatherneck6017/TLD-CraftingSearch/latest/total.svg?label=latest%20downloads)](https://github.com/leatherneck6017/TLD-CraftingSearch/releases/latest)
+
 <img width="960" height="540" alt="Crafting Search" src="imgs/thumbnail.png" />
 
 A MelonLoader mod for The Long Dark that adds a live, responsive search bar into the crafting menu to filter blueprints by name, required ingredients, or both. Not having a native blueprint search in the base game has long been a small friction point for me, especially as the crafting list grows alongside all the great mods available for the game.
