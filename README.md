@@ -40,7 +40,7 @@ Typing a plain search term searches **blueprint names and their required ingredi
 
 ## Requirements
 
-- The Long Dark (v2.58+)
+- The Long Dark (tested on v2.61)
 - MelonLoader targeting (v0.7.2)
 - Optional: [ModdedBlueprintUtils](https://github.com/leatherneck6017/TLD-ModdedBlueprintUtils), for default-search matching against a blueprint's source mod or pack name. CraftingSearch works without it.
 
